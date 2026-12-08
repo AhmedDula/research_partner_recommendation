@@ -37,6 +37,7 @@ app.use(
   "/api/v1/similarity",
   require("./modules/similarity/similarity.routes"),
 );
+app.use("/api/v1/researchers", require('./modules/users/researcher.routes'));
 
 app.use((req, res, next) => {
   next(ApiError.notFound(`Route ${req.originalUrl} not found`));

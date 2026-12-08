@@ -8,6 +8,10 @@ const researchPaperSchema = new mongoose.Schema(
       required: true,
     },
     externalId: { type: String, trim: true },
+    researcherId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "ResearcherProfile",
+    },
     doi: { type: String, trim: true, lowercase: true },
     contentHash: { type: String, trim: true },
     title: { type: String, required: true, trim: true },
@@ -48,5 +52,6 @@ researchPaperSchema.index(
 researchPaperSchema.index({ year: -1 });
 researchPaperSchema.index({ keywords: 1 });
 researchPaperSchema.index({ title: "text", abstract: "text" });
+researchPaperSchema.index({ researcherId: 1, year: -1 });
 
 module.exports = mongoose.model("ResearchPaper", researchPaperSchema);

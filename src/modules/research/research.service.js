@@ -13,7 +13,7 @@ function prepareRecord(raw, source) {
   return validateResearch(normalizeResearch(raw, source));
 }
 
-async function saveRows(rows, source, report, rowOffset) {
+async function saveRows(rows, source, report, rowOffset ,extra = {}) {
   const counters = { inserted: 0, skipped: 0, failed: 0 };
   const rowErrors = [];
 
@@ -28,7 +28,7 @@ async function saveRows(rows, source, report, rowOffset) {
     }
 
     try {
-      await ResearchPaper.create({ ...result.value, importId: report._id });
+      await ResearchPaper.create({ ...result.value,...extra,importId: report._id });
       counters.inserted++;
     } catch (error) {
       if (error.code === 11000) {
@@ -62,16 +62,18 @@ async function importResearchCsv(buffer, fileName) {
   return saveRows(rows, "csv", report, 2);
 }
 
-async function importFromOpenAlex(orcid) {
+async function importFromOpenAlex(orcid, researcherId) {
   const author = await openAlex.getAuthorByOrcid(orcid);
-    const works = await openAlex.fetchWorksByAuthor(author.id.split("/").pop());
+  const works = await openAlex.fetchWorksByAuthor(author.id.split("/").pop());
   const rows = works.map(openAlex.toResearchRecord);
 
   const report = await ImportReport.create({
     fileName: `openalex:${orcid}`,
     totalRows: rows.length,
   });
-  return saveRows(rows, "openalex", report, 1);
+
+  const extra = researcherId ? { researcherId } : {};
+  return saveRows(rows, "openalex", report, 1, extra);
 }
 
 async function createManualResearch(body) {
