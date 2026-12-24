@@ -38,6 +38,9 @@ const researcherProfileSchema = new mongoose.Schema(
       },
     ],
     profileViews: { type: Number, default: 0, min: 0 },
+    // Collaborations tab: researcher profiles this researcher works with
+    collaborators: [{ type: mongoose.Schema.Types.ObjectId, ref: "ResearcherProfile" }],
+    // Companies followed from the Collaborations tab
     researchAreas: [{ type: String, trim: true, lowercase: true }],
     orcidId: { type: String, trim: true },
     openAlexAuthorId: { type: String, trim: true },
