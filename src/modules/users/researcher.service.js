@@ -98,3 +98,18 @@ exports.syncMyPublications = async (userId) => {
 
   return report;
 };
+exports.updateAvatar = async (userId, file) => {
+  if (!file) throw ApiError.badRequest("Avatar image is required");
+  const profile = await findOwnProfile(userId);
+  profile.avatarUrl = file.path;
+  await profile.save();
+  return profile;
+};
+
+exports.updateCv = async (userId, file) => {
+  if (!file) throw ApiError.badRequest("CV PDF is required");
+  const profile = await findOwnProfile(userId);
+  profile.cvUrl = file.path;
+  await profile.save();
+  return profile;
+};
