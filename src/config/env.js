@@ -29,6 +29,10 @@ const envSchema = Joi.object({
   AI_SERVICE_URL: Joi.string().uri().optional(),
   AI_SERVICE_MOCK: Joi.boolean().default(true),
   AI_SERVICE_TIMEOUT_MS: Joi.number().default(15000),
+  // Cloudinary (avatar / CV uploads)
+  CLOUDINARY_CLOUD_NAME: Joi.string().optional(),
+  CLOUDINARY_API_KEY: Joi.string().optional(),
+  CLOUDINARY_API_SECRET: Joi.string().optional(),
 }).unknown(true);
 
 const { error, value } = envSchema.validate(process.env);
@@ -55,6 +59,11 @@ const env = {
   cookies: {
     accessMaxAge: value.COOKIE_ACCESS_MAX_AGE,
     refreshMaxAge: value.COOKIE_REFRESH_MAX_AGE,
+  },
+  cloudinary: {
+    cloudName: value.CLOUDINARY_CLOUD_NAME,
+    apiKey: value.CLOUDINARY_API_KEY,
+    apiSecret: value.CLOUDINARY_API_SECRET,
   },
   security: {
     bcryptSaltRounds: value.BCRYPT_SALT_ROUNDS,
