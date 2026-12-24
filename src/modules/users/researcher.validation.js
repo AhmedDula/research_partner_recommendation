@@ -7,6 +7,26 @@ const fields = {
   institution: Joi.string().trim().max(200),
   researchAreas: Joi.array().items(Joi.string().trim().max(100)).max(20),
   orcidId: Joi.string().trim().pattern(ORCID_PATTERN),
+  headline: Joi.string().trim().max(160).allow(""),
+  location: Joi.string().trim().max(120).allow(""),
+  avatarUrl: Joi.string().trim().uri().allow(""),
+  about: Joi.string().trim().max(2000).allow(""),
+  education: Joi.array().items(Joi.object({
+    institution: Joi.string().trim().max(200).required(),
+    degree: Joi.string().trim().max(120).allow(""),
+    fieldOfStudy: Joi.string().trim().max(120).allow(""),
+    startYear: Joi.number().integer().min(1950).max(2100),
+    endYear: Joi.number().integer().min(1950).max(2100),
+  })).max(10),
+  cvUrl: Joi.string().trim().uri().allow(""),
+  expertise: Joi.array().items(Joi.object({
+    skill: Joi.string().trim().max(100).required(),
+    level: Joi.string().valid("beginner", "intermediate", "advanced", "expert").required(),
+  })).max(30),
+  lookingFor: Joi.array().items(Joi.object({
+    title: Joi.string().trim().max(120).required(),
+    description: Joi.string().trim().max(500).allow(""),
+  })).max(10),
 };
 
 // Create requires fullName
