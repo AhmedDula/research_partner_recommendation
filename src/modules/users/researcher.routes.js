@@ -15,6 +15,9 @@ router.get("/me/publications", protect, restrictTo("researcher"), controller.myP
 router.post("/me/publications/sync", protect, restrictTo("researcher"), controller.syncPublications);
 router.post("/me/avatar", protect, restrictTo("researcher"), uploadAvatar.single("avatar"), controller.uploadAvatar);
 router.post("/me/cv", protect, restrictTo("researcher"), uploadCv.single("cv"), controller.uploadCv);
+router.patch("/me/publications/:id/featured", protect, restrictTo("researcher"), controller.toggleFeatured);
+router.post("/me/collaborators/:id", protect, restrictTo("researcher"), controller.addCollaborator);
+router.delete("/me/collaborators/:id", protect, restrictTo("researcher"), controller.removeCollaborator);
 
 // Public profile by id (keep after /me routes)
 router.get("/:id", controller.getById);
