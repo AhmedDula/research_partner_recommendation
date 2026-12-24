@@ -72,3 +72,31 @@ exports.uploadCv = async (req, res, next) => {
     return next(error);
   }
 };
+
+exports.toggleFeatured = async (req, res, next) => {
+  try {
+    const paper = await service.toggleFeatured(req.user._id, req.params.id);
+    return sendSuccess(res, 200, paper, "Featured research updated");
+  } catch (error) {
+    return next(error);
+  }
+};
+
+exports.addCollaborator = async (req, res, next) => {
+  try {
+    const profile = await service.addCollaborator(req.user._id, req.params.id);
+    return sendSuccess(res, 200, profile, "Collaborator added");
+  } catch (error) {
+    return next(error);
+  }
+};
+
+exports.removeCollaborator = async (req, res, next) => {
+  try {
+    const profile = await service.removeCollaborator(req.user._id, req.params.id);
+    return sendSuccess(res, 200, profile, "Collaborator removed");
+  } catch (error) {
+    return next(error);
+  }
+};
+
