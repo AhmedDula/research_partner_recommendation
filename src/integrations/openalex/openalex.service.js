@@ -78,6 +78,7 @@ function toResearchRecord(work) {
     venue: work.primary_location?.source?.display_name,
     abstract: rebuildAbstract(work.abstract_inverted_index),
     keywords: (work.topics || []).slice(0, 5).map((t) => t.display_name),
+    citationCount: work.cited_by_count || 0,
   };
 }
 
