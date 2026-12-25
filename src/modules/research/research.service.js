@@ -60,7 +60,7 @@ async function importResearchCsv(buffer, fileName, researcherId) {
   }
 
   const report = await ImportReport.create({ fileName, totalRows: rows.length });
-  const extra = researcherId ? { researcherId, status: "published" } : {};
+  const extra = researcherId ? { researcherId } : {};
   return saveRows(rows, "csv", report, 2, extra);
 }
 
@@ -74,7 +74,7 @@ async function importFromOpenAlex(orcid, researcherId) {
     totalRows: rows.length,
   });
 
-  const extra = researcherId ? { researcherId, status: "published" } : {};
+  const extra = researcherId ? { researcherId } : {};
   return saveRows(rows, "openalex", report, 1, extra);
 }
 
@@ -99,7 +99,7 @@ async function listResearch({ page = 1, limit = 10, year, keyword } = {}) {
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.min(50, Math.max(1, Number(limit) || 10));
 
-  const filter = { status: "published" };
+  const filter = {};
   if (year !== undefined) {
     filter.year = Number(year);
     if (!Number.isInteger(filter.year)) {
@@ -135,8 +135,7 @@ async function getResearchById(id) {
     throw ApiError.badRequest("Invalid research id");
   }
 
-  // Public view only ever shows published records, drafts stay private
-  const paper = await ResearchPaper.findOne({ _id: id, status: "published" }).lean();
+  const paper = await ResearchPaper.findById(id).lean();
   if (!paper) {
     throw ApiError.notFound("Research paper not found");
   }
@@ -169,22 +168,6 @@ async function getOwnProfileId(userId) {
   return profile._id;
 }
 
-async function createDraft(userId, body) {
-  const profile = await findOwnProfile(userId);
-  return ResearchPaper.create({ ...body, source: "manual", researcherId: profile._id });
-}
-
-async function updateDraft(userId, id, body) {
-  const paper = await findOwnPaper(userId, id);
-  // Published records are locked, edits go through a new draft
-  if (paper.status === "published") {
-    throw ApiError.conflict("Published research cannot be edited");
-  }
-  Object.assign(paper, body);
-  await paper.save();
-  return paper;
-}
-
 // Sequential per year, matches the RS-YYYY-NNNN shown on the success screen
 async function nextRecordId(year) {
   const prefix = `RS-${year}-`;
@@ -196,48 +179,48 @@ async function nextRecordId(year) {
   return `${prefix}${String(sequence).padStart(4, "0")}`;
 }
 
-async function publishResearch(userId, id) {
-  const paper = await findOwnPaper(userId, id);
-  if (paper.status === "published") {
-    throw ApiError.conflict("Research is already published");
-  }
-  // UI marks abstract required, so a draft without one cannot go live
-  if (!paper.abstract || !paper.abstract.trim()) {
-    throw ApiError.badRequest("Abstract is required before publishing");
-  }
-
+// Creating publishes directly: attestation, recordId and submittedAt are set here
+async function createResearch(userId, body) {
+  const profile = await findOwnProfile(userId);
+  const { permissionAttested, ...fields } = body;
   const now = new Date();
-  paper.status = "published";
-  paper.permissionAttestedAt = now;
-  paper.submittedAt = now;
-  paper.recordId = await nextRecordId(now.getFullYear());
+  const record = {
+    ...fields,
+    source: "manual",
+    researcherId: profile._id,
+    permissionAttestedAt: now,
+    submittedAt: now,
+    recordId: await nextRecordId(now.getFullYear()),
+  };
 
   try {
-    await paper.save();
+    return await ResearchPaper.create(record);
   } catch (error) {
-    // Two publishes raced for the same recordId, take the next one
-    if (error.code === 11000) {
-      paper.recordId = await nextRecordId(now.getFullYear());
-      await paper.save();
-    } else {
-      throw error;
+    // Two creates raced for the same recordId, take the next one
+    if (error.code === 11000 && error.keyPattern?.recordId) {
+      record.recordId = await nextRecordId(now.getFullYear());
+      return ResearchPaper.create(record);
     }
+    if (error.code === 11000) {
+      throw ApiError.conflict(DUPLICATE_MESSAGE);
+    }
+    throw error;
   }
+}
+
+async function updateResearch(userId, id, body) {
+  const paper = await findOwnPaper(userId, id);
+  Object.assign(paper, body);
+  await paper.save();
   return paper;
 }
 
-async function listMyResearch(userId, { status, page = 1, limit = 10 } = {}) {
+async function listMyResearch(userId, { page = 1, limit = 10 } = {}) {
   const profile = await findOwnProfile(userId);
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.min(50, Math.max(1, Number(limit) || 10));
 
   const filter = { researcherId: profile._id };
-  if (status !== undefined) {
-    if (!["draft", "published"].includes(status)) {
-      throw ApiError.badRequest("status must be draft or published");
-    }
-    filter.status = status;
-  }
 
   const [items, total] = await Promise.all([
     ResearchPaper.find(filter)
@@ -275,9 +258,8 @@ module.exports = {
   createManualResearch,
   listResearch,
   getResearchById,
-  createDraft,
-  updateDraft,
-  publishResearch,
+  createResearch,
+  updateResearch,
   listMyResearch,
   getMyResearchById,
   deleteMyResearch,
