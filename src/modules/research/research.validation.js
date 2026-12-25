@@ -40,7 +40,7 @@ const referenceSchema = Joi.object({
 });
 
 // Fields the Add research flow sends (overview + references)
-const draftFields = {
+const researchFields = {
   title: Joi.string().trim().min(3).max(500),
   abstract: Joi.string().trim().max(10000).allow(""),
   keywords: Joi.array().items(Joi.string().trim().lowercase().max(100)).max(30),
@@ -49,18 +49,16 @@ const draftFields = {
   references: Joi.array().items(referenceSchema).max(200),
 };
 
-// Create requires title, abstract is required by the UI before publishing
-const createDraft = Joi.object({
-  ...draftFields,
-  title: draftFields.title.required(),
-});
-
-// Update needs at least one field
-const updateDraft = Joi.object(draftFields).min(1);
-
-// Publish needs the permission checkbox confirmed, no way around it
-const publishResearch = Joi.object({
+// Creating publishes directly, so title, abstract and the permission
+// checkbox are all required up front, no way around it
+const createResearch = Joi.object({
+  ...researchFields,
+  title: researchFields.title.required(),
+  abstract: Joi.string().trim().min(1).max(10000).required(),
   permissionAttested: Joi.boolean().valid(true).required(),
 });
 
-module.exports = { validateResearch, createDraft, updateDraft, publishResearch };
+// Update needs at least one field
+const updateResearch = Joi.object(researchFields).min(1);
+
+module.exports = { validateResearch, createResearch, updateResearch };
