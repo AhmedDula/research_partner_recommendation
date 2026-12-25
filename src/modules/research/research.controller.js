@@ -65,28 +65,19 @@ async function importOpenAlex(req, res, next) {
 
 // ── Own research management ─────────────────────────────
 
-async function createDraft(req, res, next) {
+async function createResearch(req, res, next) {
   try {
-    const paper = await researchService.createDraft(req.user._id, req.body);
-    return sendSuccess(res, 201, paper, "Research draft created");
+    const paper = await researchService.createResearch(req.user._id, req.body);
+    return sendSuccess(res, 201, paper, "Research published");
   } catch (error) {
     return next(error);
   }
 }
 
-async function updateDraft(req, res, next) {
+async function updateResearch(req, res, next) {
   try {
-    const paper = await researchService.updateDraft(req.user._id, req.params.id, req.body);
-    return sendSuccess(res, 200, paper, "Research draft updated");
-  } catch (error) {
-    return next(error);
-  }
-}
-
-async function publish(req, res, next) {
-  try {
-    const paper = await researchService.publishResearch(req.user._id, req.params.id);
-    return sendSuccess(res, 200, paper, "Research published");
+    const paper = await researchService.updateResearch(req.user._id, req.params.id, req.body);
+    return sendSuccess(res, 200, paper, "Research updated");
   } catch (error) {
     return next(error);
   }
@@ -125,9 +116,8 @@ module.exports = {
   list,
   getById,
   importOpenAlex,
-  createDraft,
-  updateDraft,
-  publish,
+  createResearch,
+  updateResearch,
   listMine,
   getMineById,
   removeMine,
