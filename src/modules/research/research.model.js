@@ -25,11 +25,9 @@ const researchPaperSchema = new mongoose.Schema(
     // Pinned by the owner to show first on the profile Overview tab
     isFeatured: { type: Boolean, default: false },
     importId: { type: mongoose.Schema.Types.ObjectId, ref: "ImportReport" },
-    // Draft until the owner reviews and publishes it from the app
-    status: { type: String, enum: ["draft", "published"], default: "draft" },
-    // Set when the owner confirms permission to publish (required checkbox)
+    // Set at creation when the owner confirms permission to publish (required checkbox)
     permissionAttestedAt: { type: Date },
-    // Assigned on publish, shown on the success screen as RS-YYYY-NNNN
+    // Assigned on creation, shown on the success screen as RS-YYYY-NNNN
     recordId: { type: String, trim: true },
     submittedAt: { type: Date },
     citationStyle: { type: String, trim: true, default: "APA 7th" },
@@ -76,11 +74,11 @@ researchPaperSchema.index({ year: -1 });
 researchPaperSchema.index({ keywords: 1 });
 researchPaperSchema.index({ title: "text", abstract: "text" });
 researchPaperSchema.index({ researcherId: 1, year: -1 });
-// Partial index: drafts have no recordId yet, only published ones are checked
+// Partial index: imported records have no recordId, only created ones are checked
 researchPaperSchema.index(
   { recordId: 1 },
   { unique: true, partialFilterExpression: { recordId: { $exists: true } } },
 );
-researchPaperSchema.index({ status: 1, submittedAt: -1 });
+researchPaperSchema.index({ submittedAt: -1 });
 
 module.exports = mongoose.model("ResearchPaper", researchPaperSchema);
