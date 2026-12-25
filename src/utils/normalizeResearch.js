@@ -60,6 +60,7 @@ function normalizeResearch(raw, source = "csv") {
     doi: normalizeDoi(raw.doi),
     abstract: cleanText(raw.abstract),
     keywords: toList(raw.keywords).map((k) => k.toLowerCase()),
+    citationCount: Math.max(0, Number(raw.citationCount) || 0),
     contentHash: computeContentHash({ title, year, authors }),
   };
 }

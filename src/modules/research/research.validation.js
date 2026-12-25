@@ -9,6 +9,7 @@ const researchSchema = Joi.object({
   doi: Joi.string().trim().lowercase().pattern(/^10\.\d{4,9}\/\S+$/).optional(),
   abstract: Joi.string().trim().max(10000).optional(),
   keywords: Joi.array().items(Joi.string().trim().lowercase()).default([]),
+  citationCount: Joi.number().integer().min(0).default(0),
   contentHash: Joi.string().length(64).required(),
 }).unknown(false);
 

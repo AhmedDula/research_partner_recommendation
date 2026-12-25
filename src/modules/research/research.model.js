@@ -20,6 +20,10 @@ const researchPaperSchema = new mongoose.Schema(
     venue: { type: String, trim: true },
     abstract: { type: String, trim: true },
     keywords: [{ type: String, trim: true, lowercase: true }],
+    // Filled from OpenAlex on import, stays 0 for manual/CSV records
+    citationCount: { type: Number, default: 0, min: 0 },
+    // Pinned by the owner to show first on the profile Overview tab
+    isFeatured: { type: Boolean, default: false },
     importId: { type: mongoose.Schema.Types.ObjectId, ref: "ImportReport" },
   },
   { timestamps: true, collection: "research_papers" },
